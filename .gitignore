@@ -1,3 +1,5 @@
 config/
 downloads/
 .DS_Store
+vega-apk/app/build/
+vega-apk/.gradle/
