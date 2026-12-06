@@ -29,6 +29,9 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        supportActionBar?.hide()
+        window.statusBarColor = Color.parseColor("#0d1017")
+        window.navigationBarColor = Color.parseColor("#151922")
 
         webView = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#0d1017"))
@@ -105,10 +108,13 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack()
-                } else {
-                    promptServerUrl()
+                webView.evaluateJavascript("window.__vegaHandleBack ? window.__vegaHandleBack() : false") { result ->
+                    if (result == "true") return@evaluateJavascript
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        promptServerUrl()
+                    }
                 }
             }
         })
