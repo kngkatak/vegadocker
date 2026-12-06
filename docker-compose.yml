@@ -7,6 +7,7 @@ services:
       - "8765:8765"
     # environment:
     #   - VEGA_AUTH_TOKEN=your-secret-token
+    #   - VEGA_DISABLE_SERVER_DOWNLOAD=true
     volumes:
       # Auto-creates config.json, kvstore.json, and history.json on first startup
       - ./config:/root/.config/vega-drive-cli
