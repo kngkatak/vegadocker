@@ -1,0 +1,26 @@
+services:
+  vega:
+    build: .
+    container_name: vega-gui
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    # environment:
+    #   - VEGA_AUTH_TOKEN=your-secret-token
+    volumes:
+      # Auto-creates config.json, kvstore.json, and history.json on first startup
+      - ./config:/root/.config/vega-drive-cli
+      # Or mount an existing config.json directly:
+      # - ./config.json:/root/.config/vega-drive-cli/config.json
+      - ./downloads:/downloads
+    command:
+      - vega
+      - gui
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8765"
+      - --no-browser
+      - --server
+      # - --token
+      # - your-secret-token
