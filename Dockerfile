@@ -1,11 +1,13 @@
 FROM python:3.12-slim
 
+ARG VEGA_VERSION=0.2.12
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-RUN pip install --no-cache-dir vega-cli \
+RUN pip install --no-cache-dir "vega-cli>=${VEGA_VERSION}" \
     && mkdir -p /root/.config/vega-drive-cli /downloads
 
 VOLUME ["/root/.config/vega-drive-cli", "/downloads"]
