@@ -5,10 +5,13 @@ services:
     restart: unless-stopped
     ports:
       - "8765:8765"
-    # environment:
-    #   - VEGA_AUTH_TOKEN=your-secret-token
-    #   - VEGA_DISABLE_SERVER_DOWNLOAD=true
-    #   - VEGA_SKIP_PROXY=false
+    environment:
+      # Optional access token (empty = disabled)
+      - VEGA_AUTH_TOKEN=
+      # Disable saving downloads onto the server (recommended for public/client-only servers)
+      - VEGA_DISABLE_SERVER_DOWNLOAD=true
+      # Skip server proxy by default (set to false to allow client "Use server proxy" toggle)
+      - VEGA_SKIP_PROXY=true
     volumes:
       # Auto-creates config.json, kvstore.json, and history.json on first startup
       - ./config:/root/.config/vega-drive-cli
