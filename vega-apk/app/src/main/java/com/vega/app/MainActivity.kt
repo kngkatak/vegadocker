@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -20,6 +21,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -50,6 +52,7 @@ class MainActivity : AppCompatActivity() {
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
 
+        webView.addJavascriptInterface(VegaBridge(), "VegaNative")
         webView.webChromeClient = WebChromeClient()
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
@@ -125,6 +128,59 @@ class MainActivity : AppCompatActivity() {
         } else {
             webView.loadUrl(savedUrl)
         }
+    }
+
+    inner class VegaBridge {
+        @JavascriptInterface
+        fun openCfSession(providerId: String, targetUrl: String) {
+            runOnUiThread {
+                showCfWebViewDialog(providerId, targetUrl)
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun showCfWebViewDialog(providerId: String, targetUrl: String) {
+        val urlToLoad = if (targetUrl.startsWith("http")) targetUrl else "https://net52.cc"
+        val cfWebView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#0d1017"))
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                databaseEnabled = true
+                useWideViewPort = true
+                loadWithOverviewMode = true
+            }
+            webChromeClient = WebChromeClient()
+            webViewClient = WebViewClient()
+        }
+        CookieManager.getInstance().setAcceptCookie(true)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(cfWebView, true)
+        cfWebView.loadUrl(urlToLoad)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Verify in App Browser")
+            .setView(cfWebView)
+            .setPositiveButton("Save Cookies") { _, _ ->
+                val activeUrl = cfWebView.url ?: urlToLoad
+                val cookies = CookieManager.getInstance().getCookie(activeUrl)
+                    ?: CookieManager.getInstance().getCookie(urlToLoad)
+                    ?: ""
+                val ua = cfWebView.settings.userAgentString ?: ""
+                val js = "window.__vegaReceiveCfSession && window.__vegaReceiveCfSession(" +
+                    "${JSONObject.quote(providerId)}, ${JSONObject.quote(cookies)}, ${JSONObject.quote(ua)});"
+                webView.evaluateJavascript(js, null)
+                cfWebView.destroy()
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                cfWebView.destroy()
+            }
+            .create()
+        dialog.show()
+        dialog.window?.setLayout(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            (resources.displayMetrics.heightPixels * 0.85).toInt()
+        )
     }
 
     private fun openExternalUri(url: String) {
